@@ -268,6 +268,8 @@ public class HomeController : Controller
         string? verificationQuestion = null;
         bool sourceItemIsFound = false;
         bool canAnswerMatchQuestion = false;
+        bool canViewPhoto = !string.IsNullOrEmpty(currentUserId) && item.UserId == currentUserId;
+        string? displayImagePath = canViewPhoto ? item.ImagePath : null;
 
         if (sourceIlanId.HasValue && sourceIlanId.Value != item.Id && currentUserId is not null)
         {
@@ -283,6 +285,15 @@ public class HomeController : Controller
 
                 var lostItem = item.IsFound ? sourceItem : item;
                 var foundItem = item.IsFound ? item : sourceItem;
+
+                var isParticipant = lostItem.UserId == currentUserId || foundItem.UserId == currentUserId;
+                if (isParticipant)
+                {
+                    canViewPhoto = true;
+                    displayImagePath = !string.IsNullOrWhiteSpace(item.ImagePath)
+                        ? item.ImagePath
+                        : sourceItem.ImagePath;
+                }
 
                 // Gizli doğrulama sorusu yalnızca eşleşen kayıp ilanı oluşturana görünür.
                 if (lostItem.UserId == currentUserId && foundItem.UserId != currentUserId)
@@ -304,7 +315,9 @@ public class HomeController : Controller
             CurrentUserId = currentUserId,
             VerificationQuestion = canAnswerMatchQuestion ? verificationQuestion : null,
             SourceItemId = canAnswerMatchQuestion ? sourceIlanId : null,
-            SourceItemIsFound = canAnswerMatchQuestion && sourceItemIsFound
+            SourceItemIsFound = canAnswerMatchQuestion && sourceItemIsFound,
+            CanViewPhoto = canViewPhoto && !string.IsNullOrWhiteSpace(displayImagePath),
+            DisplayImagePath = displayImagePath
         });
     }
 
@@ -809,6 +822,8 @@ public class ItemDetailViewModel
     public string? VerificationQuestion { get; set; }
     public int? SourceItemId { get; set; }
     public bool SourceItemIsFound { get; set; }
+    public bool CanViewPhoto { get; set; }
+    public string? DisplayImagePath { get; set; }
 }
 
 public sealed class VerifyItemViewModel

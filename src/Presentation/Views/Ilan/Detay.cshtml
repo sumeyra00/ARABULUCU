@@ -14,6 +14,13 @@
     else
     {
         var item = Model.Item;
+        var rawPath = Model.DisplayImagePath ?? item.ImagePath;
+        var photoPath = string.IsNullOrWhiteSpace(rawPath)
+            ? null
+            : (rawPath.StartsWith("/") || rawPath.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                ? rawPath
+                : "/" + rawPath.TrimStart('~', '/'));
+
         <article class="card border-0 shadow-sm rounded-4 mb-5">
             <div class="card-body p-4 p-md-5">
                 <h1 class="h2 fw-bold">@item.Title</h1>
@@ -38,6 +45,15 @@
                         <div class="col-md-6"><strong>Teslim durumu:</strong> @(item.IsDelivered ? "Teslim edildi" : "Henüz teslim edilmedi")</div>
                     }
                 </div>
+
+                @if (Model.CanViewPhoto && !string.IsNullOrWhiteSpace(photoPath))
+                {
+                    <div class="my-4">
+                        <h2 class="h5 fw-bold mb-2">Eşya Fotoğrafı</h2>
+                        <img src="@photoPath" alt="@item.Title" class="img-fluid rounded-4 border" style="max-height: 360px; object-fit: cover;" />
+                    </div>
+                }
+
                 <h2 class="h5 fw-bold mt-4">Açıklama</h2>
                 <p class="text-secondary">@item.Description</p>
 
