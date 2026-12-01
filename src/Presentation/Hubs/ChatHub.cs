@@ -49,16 +49,18 @@ public sealed class ChatHub : Hub
         await Groups.AddToGroupAsync(Context.ConnectionId, GetGroupName(conversation));
         Context.Items[ConversationKey] = conversation;
 
-        // İlan çifti sırası (A,B) veya (B,A) fark etmeksizin tüm sohbet mesajlarını getir.
+        // Load the newest page, then display it oldest-first.
         return await _dbContext.ContactMessages
             .AsNoTracking()
             .Where(message =>
                 message.MatchedLostItemId != null &&
                 ((message.LostItemId == itemId && message.MatchedLostItemId == matchedItemId) ||
                  (message.LostItemId == matchedItemId && message.MatchedLostItemId == itemId)))
+            .OrderByDescending(message => message.SentAt)
+            .ThenByDescending(message => message.Id)
+            .Take(200)
             .OrderBy(message => message.SentAt)
             .ThenBy(message => message.Id)
-            .Take(200)
             .Select(message => new ChatMessageDto(
                 message.Id,
                 message.SenderUserId ?? string.Empty,
@@ -105,6 +107,9 @@ public sealed class ChatHub : Hub
                 message.MatchedLostItemId == null &&
                 message.SenderUserId != null &&
                 allowedSenders.Contains(message.SenderUserId))
+            .OrderByDescending(message => message.SentAt)
+            .ThenByDescending(message => message.Id)
+            .Take(200)
             .OrderBy(message => message.SentAt)
             .ThenBy(message => message.Id)
             .Select(message => new ChatMessageDto(
@@ -165,6 +170,48 @@ public sealed class ChatHub : Hub
         await Clients.Group(GetGroupName(conversation)).SendAsync(
             "ReceiveMessage",
             new ChatMessageDto(chatMessage.Id, userId, chatMessage.FromUserId, chatMessage.Message, chatMessage.SentAt));
+
+        var recipientUserIds = conversation.IsVerified
+            ? await GetVerifiedRecipientUserIdsAsync(conversation, userId)
+            : await GetMatchedRecipientUserIdsAsync(conversation, userId);
+
+        if (recipientUserIds.Length > 0)
+        {
+            await Clients.Users(recipientUserIds).SendAsync(
+                "NewChatMessage",
+                new ChatNotificationDto(
+                    conversation.ItemId,
+                    conversation.MatchedItemId,
+                    conversation.IsVerified,
+                    conversation.ParticipantUserId));
+        }
+    }
+
+    private async Task<string[]> GetMatchedRecipientUserIdsAsync(Conversation conversation, string senderUserId)
+    {
+        var itemIds = new[] { conversation.ItemId, conversation.MatchedItemId!.Value };
+        return await _dbContext.LostItems
+            .AsNoTracking()
+            .Where(item => itemIds.Contains(item.Id) && item.UserId != senderUserId)
+            .Select(item => item.UserId)
+            .Distinct()
+            .ToArrayAsync();
+    }
+
+    private async Task<string[]> GetVerifiedRecipientUserIdsAsync(Conversation conversation, string senderUserId)
+    {
+        var foundItemOwnerId = await _dbContext.LostItems
+            .AsNoTracking()
+            .Where(item => item.Id == conversation.ItemId)
+            .Select(item => item.UserId)
+            .SingleOrDefaultAsync();
+
+        return new[] { foundItemOwnerId, conversation.ParticipantUserId }
+            .Where(recipientUserId =>
+                !string.IsNullOrWhiteSpace(recipientUserId) && recipientUserId != senderUserId)
+            .Select(recipientUserId => recipientUserId!)
+            .Distinct()
+            .ToArray();
     }
 
     private static string GetGroupName(Conversation conversation) =>
@@ -184,3 +231,8 @@ public sealed class ChatHub : Hub
 }
 
 public sealed record ChatMessageDto(int Id, string SenderUserId, string Sender, string Message, DateTime SentAt);
+public sealed record ChatNotificationDto(
+    int ItemId,
+    int? MatchedItemId,
+    bool IsVerified,
+    string ParticipantUserId);
