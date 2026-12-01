@@ -470,47 +470,6 @@ public sealed class LostItemListingServiceTests
     }
 
     [Fact]
-    public async Task GetChatMatchesAsync_HidesMatchesUntilRequiredVerificationIsCompleted()
-    {
-        await using var connection = await CreateDatabaseAsync();
-        await using var db = CreateContext(connection);
-        var (owner, wallet, _) = AddBaseEntities(db);
-        var finder = new UserProfile { Id = "finder", DisplayName = "Finder", Email = "finder@example.com" };
-        db.UserProfiles.Add(finder);
-        var lost = Item(owner, wallet, "Blue wallet", "Leather", "Central Library", DateTime.Today);
-        var found = Item(finder, wallet, "Blue wallet", "Leather", "Central Library", DateTime.Today);
-        found.IsFound = true;
-        found.IsItemFound = true;
-        found.Features.Add(new LostItemFeature
-        {
-            Key = "SecurityQuestion",
-            Value = "İçindeki kartın rengi ne?",
-            IsHidden = true
-        });
-        db.LostItems.AddRange(lost, found);
-        await db.SaveChangesAsync();
-        var service = CreateService(db);
-
-        Assert.Empty(await service.GetChatMatchesAsync(owner.Id));
-        Assert.Empty(await service.GetChatMatchesAsync(finder.Id));
-
-        db.VerifiedItemMatches.Add(new VerifiedItemMatch
-        {
-            FoundItemId = found.Id,
-            LostItemId = lost.Id,
-            UserId = owner.Id
-        });
-        await db.SaveChangesAsync();
-
-        var match = Assert.Single(await service.GetChatMatchesAsync(owner.Id));
-        Assert.Equal(lost.Id, match.Item.Id);
-        Assert.Equal(found.Id, match.MatchedItem.Id);
-        match = Assert.Single(await service.GetChatMatchesAsync(finder.Id));
-        Assert.Equal(found.Id, match.Item.Id);
-        Assert.Equal(lost.Id, match.MatchedItem.Id);
-    }
-
-    [Fact]
     public async Task VerifyFoundItemAsync_AllowsUserWithoutListingsAndEnablesDirectChat()
     {
         await using var connection = await CreateDatabaseAsync();

@@ -451,12 +451,6 @@ public class HomeController : Controller
             var lostItem = item.IsFound ? matchedItem : item;
             var foundItem = item.IsFound ? item : matchedItem;
 
-            if (!await _listingService.CanChatAsync(userId, item.Id, matchedItem.Id))
-            {
-                TempData["ChatError"] = "Bu ilan çifti için sohbet henüz doğrulanmamış veya artık uygun değil. İlan durumunu ve doğrulama adımını kontrol edin.";
-                return RedirectToAction(nameof(Mesajlar));
-            }
-
             var isVerified = await _listingService.IsMatchVerifiedAsync(lostItem.Id, foundItem.Id, lostItem.UserId);
 
             return View("~/Views/Home/Mesajlar.cshtml", new MessagesViewModel

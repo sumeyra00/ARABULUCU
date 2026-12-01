@@ -49,18 +49,16 @@ public sealed class ChatHub : Hub
         await Groups.AddToGroupAsync(Context.ConnectionId, GetGroupName(conversation));
         Context.Items[ConversationKey] = conversation;
 
-        // Load the newest page, then display it oldest-first.
+        // İlan çifti sırası (A,B) veya (B,A) fark etmeksizin tüm sohbet mesajlarını getir.
         return await _dbContext.ContactMessages
             .AsNoTracking()
             .Where(message =>
                 message.MatchedLostItemId != null &&
                 ((message.LostItemId == itemId && message.MatchedLostItemId == matchedItemId) ||
                  (message.LostItemId == matchedItemId && message.MatchedLostItemId == itemId)))
-            .OrderByDescending(message => message.SentAt)
-            .ThenByDescending(message => message.Id)
-            .Take(200)
             .OrderBy(message => message.SentAt)
             .ThenBy(message => message.Id)
+            .Take(200)
             .Select(message => new ChatMessageDto(
                 message.Id,
                 message.SenderUserId ?? string.Empty,
@@ -107,9 +105,6 @@ public sealed class ChatHub : Hub
                 message.MatchedLostItemId == null &&
                 message.SenderUserId != null &&
                 allowedSenders.Contains(message.SenderUserId))
-            .OrderByDescending(message => message.SentAt)
-            .ThenByDescending(message => message.Id)
-            .Take(200)
             .OrderBy(message => message.SentAt)
             .ThenBy(message => message.Id)
             .Select(message => new ChatMessageDto(

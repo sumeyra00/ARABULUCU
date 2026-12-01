@@ -281,7 +281,7 @@ public sealed class LostItemListingService : ILostItemListingService
             .ToListAsync();
 
         var ownedListings = listings.Where(item => item.UserId == userId).ToArray();
-        var matches = ownedListings
+        return ownedListings
             .SelectMany(item => listings
                 .Where(candidate =>
                     candidate.UserId != userId &&
@@ -295,65 +295,6 @@ public sealed class LostItemListingService : ILostItemListingService
             .Where(match => CanChatBetween(match.Item, match.MatchedItem, userId))
             .OrderByDescending(match => match.SimilarityPercent)
             .ThenByDescending(match => match.Item.EventDate)
-            .ToList();
-
-        if (matches.Count == 0)
-        {
-            return matches;
-        }
-
-        var foundItemIds = matches
-            .Select(match => match.Item.IsFound ? match.Item.Id : match.MatchedItem.Id)
-            .Distinct()
-            .ToArray();
-        var lostItemIds = matches
-            .Select(match => match.Item.IsFound ? match.MatchedItem.Id : match.Item.Id)
-            .Distinct()
-            .ToArray();
-        var lostItemOwners = matches
-            .Select(match => match.Item.IsFound ? match.MatchedItem : match.Item)
-            .ToDictionary(item => item.Id, item => item.UserId);
-        var lostItemOwnerIds = lostItemOwners.Values.Distinct().ToArray();
-        var foundItemsRequiringVerification = (await _dbContext.LostItemFeatures
-                .AsNoTracking()
-                .Where(feature =>
-                    foundItemIds.Contains(feature.LostItemId) &&
-                    feature.Key == "SecurityQuestion")
-                .Select(feature => feature.LostItemId)
-                .Distinct()
-                .ToListAsync())
-            .ToHashSet();
-
-        if (foundItemsRequiringVerification.Count == 0)
-        {
-            return matches;
-        }
-
-        var verifiedPairs = (await _dbContext.VerifiedItemMatches
-                .AsNoTracking()
-                .Where(match =>
-                    foundItemIds.Contains(match.FoundItemId) &&
-                    lostItemIds.Contains(match.LostItemId!.Value) &&
-                    lostItemOwnerIds.Contains(match.UserId) &&
-                    match.LostItemId != null)
-                .Select(match => new
-                {
-                    match.FoundItemId,
-                    LostItemId = match.LostItemId!.Value,
-                    match.UserId
-                })
-                .ToListAsync())
-            .Select(match => (match.FoundItemId, match.LostItemId, match.UserId))
-            .ToHashSet();
-
-        return matches
-            .Where(match =>
-            {
-                var foundItem = match.Item.IsFound ? match.Item : match.MatchedItem;
-                var lostItem = match.Item.IsFound ? match.MatchedItem : match.Item;
-                return !foundItemsRequiringVerification.Contains(foundItem.Id) ||
-                    verifiedPairs.Contains((foundItem.Id, lostItem.Id, lostItem.UserId));
-            })
             .ToList();
     }
 
