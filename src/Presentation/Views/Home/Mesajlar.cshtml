@@ -127,7 +127,7 @@ else
                                 </div>
                                 <div>
                                     <div class="fw-bold text-dark">@(Model.IsVerifiedConversation ? Model.Item.Title : $"{Model.Item.Title} ↔ {Model.MatchedItem!.Title}")</div>
-                                    <small class="text-success fw-semibold" style="font-size: 0.75rem;">● SignalR Canlı Bağlantı</small>
+                                    <small id="chatConnectionLabel" class="text-muted fw-semibold" style="font-size: 0.75rem;">SignalR başlatılıyor...</small>
                                 </div>
                             </div>
                             <div>
@@ -219,14 +219,73 @@ else
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
     <script>
+        async function loadSignalRClient() {
+            if (window.signalR) {
+                return window.signalR;
+            }
+
+            const sources = [
+                'https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js',
+                'https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js'
+            ];
+            const errors = [];
+
+            for (const source of sources) {
+                try {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = source;
+                        const timeoutId = window.setTimeout(() => {
+                            script.onload = null;
+                            script.onerror = null;
+                            script.remove();
+                            reject(new Error(`SignalR yükleme zaman aşımı: ${source}`));
+                        }, 8000);
+                        script.onload = () => {
+                            window.clearTimeout(timeoutId);
+                            resolve();
+                        };
+                        script.onerror = () => {
+                            window.clearTimeout(timeoutId);
+                            script.remove();
+                            reject(new Error(`SignalR yüklenemedi: ${source}`));
+                        };
+                        document.head.appendChild(script);
+                    });
+
+                    if (window.signalR) {
+                        return window.signalR;
+                    }
+
+                    errors.push(new Error(`SignalR kitaplığı geçerli bir nesne sunmadı: ${source}`));
+                } catch (error) {
+                    errors.push(error);
+                }
+            }
+
+            console.error('SignalR istemci kitaplığı yüklenemedi:', errors);
+            return null;
+        }
+
+        async function initializeChat() {
         const chatApp = document.getElementById('chatApp');
         const chatMessages = document.getElementById('chatMessages');
         const chatStatus = document.getElementById('chatStatus');
+        const chatConnectionLabel = document.getElementById('chatConnectionLabel');
         const chatForm = document.getElementById('chatForm');
         const chatInput = document.getElementById('chatInput');
         const sendButton = document.getElementById('sendButton');
+        const signalR = await loadSignalRClient();
+        if (!signalR) {
+            chatStatus.textContent = 'SignalR yüklenemedi';
+            chatStatus.className = 'badge rounded-pill bg-danger text-white border px-2 py-1';
+            chatConnectionLabel.textContent = 'SignalR istemcisi yüklenemedi';
+            chatConnectionLabel.className = 'text-danger fw-semibold';
+            sendButton.disabled = true;
+            return;
+        }
+
         const conversationId = Number(chatApp.dataset.itemId);
         const matchedConversationId = Number(chatApp.dataset.matchedItemId);
         const conversationType = chatApp.dataset.conversationType;
@@ -288,6 +347,8 @@ else
         connection.onreconnecting(() => {
             chatStatus.textContent = 'Yeniden bağlanıyor...';
             chatStatus.className = 'badge rounded-pill bg-warning text-dark border px-2 py-1';
+            chatConnectionLabel.textContent = '● SignalR yeniden bağlanıyor';
+            chatConnectionLabel.className = 'text-warning fw-semibold';
             sendButton.disabled = true;
         });
         connection.onreconnected(async () => {
@@ -296,6 +357,8 @@ else
             } catch (error) {
                 chatStatus.textContent = 'Sohbete yeniden katılınamadı';
                 chatStatus.className = 'badge rounded-pill bg-danger text-white border px-2 py-1';
+                chatConnectionLabel.textContent = '● Sohbete katılınamadı';
+                chatConnectionLabel.className = 'text-danger fw-semibold';
                 console.error('Sohbete yeniden katılınamadı:', error);
                 scheduleReconnect();
             }
@@ -303,6 +366,8 @@ else
         connection.onclose(() => {
             chatStatus.textContent = 'Bağlantı kesildi';
             chatStatus.className = 'badge rounded-pill bg-secondary text-white border px-2 py-1';
+            chatConnectionLabel.textContent = '● SignalR bağlantısı kesildi';
+            chatConnectionLabel.className = 'text-secondary fw-semibold';
             sendButton.disabled = true;
             scheduleReconnect();
         });
@@ -322,6 +387,8 @@ else
                 pendingMessages.clear();
                 chatStatus.textContent = 'Bağlandı';
                 chatStatus.className = 'badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1';
+                chatConnectionLabel.textContent = '● SignalR bağlı';
+                chatConnectionLabel.className = 'text-success fw-semibold';
                 sendButton.disabled = false;
             } finally {
                 isLoadingHistory = false;
@@ -353,6 +420,8 @@ else
             } catch (error) {
                 chatStatus.textContent = 'Bağlanılamadı, deneniyor...';
                 chatStatus.className = 'badge rounded-pill bg-danger text-white border px-2 py-1';
+                chatConnectionLabel.textContent = '● SignalR bağlantısı kurulamadı, tekrar deneniyor';
+                chatConnectionLabel.className = 'text-danger fw-semibold';
                 console.error('Sohbet bağlantısı kurulamadı:', error);
                 scheduleReconnect();
             }
@@ -447,5 +516,18 @@ else
                 }
             });
         }
+        }
+
+        initializeChat().catch(error => {
+            const chatStatus = document.getElementById('chatStatus');
+            const chatConnectionLabel = document.getElementById('chatConnectionLabel');
+            const sendButton = document.getElementById('sendButton');
+            chatStatus.textContent = 'Sohbet başlatılamadı';
+            chatStatus.className = 'badge rounded-pill bg-danger text-white border px-2 py-1';
+            chatConnectionLabel.textContent = 'Sohbet başlatılamadı';
+            chatConnectionLabel.className = 'text-danger fw-semibold';
+            sendButton.disabled = true;
+            console.error('Sohbet başlatılamadı:', error);
+        });
     </script>
 }
