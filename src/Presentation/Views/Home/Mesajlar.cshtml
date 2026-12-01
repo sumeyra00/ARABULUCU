@@ -231,8 +231,22 @@ else
         const matchedConversationId = Number(chatApp.dataset.matchedItemId);
         const conversationType = chatApp.dataset.conversationType;
         const participantId = chatApp.dataset.participantId || chatApp.dataset.userId;
+        const renderedMessageIds = new Set();
+        const pendingMessages = new Map();
+        let isLoadingHistory = false;
+        let reconnectTimer = null;
 
         function appendMessage(message) {
+            if (isLoadingHistory) {
+                pendingMessages.set(message.id, message);
+                return;
+            }
+
+            if (renderedMessageIds.has(message.id)) {
+                return;
+            }
+            renderedMessageIds.add(message.id);
+
             const ownMessage = message.senderUserId === chatApp.dataset.userId;
             const wrapper = document.createElement('div');
             wrapper.className = `d-flex flex-column ${ownMessage ? 'align-items-end' : 'align-items-start'} mb-3`;
@@ -283,34 +297,64 @@ else
                 chatStatus.textContent = 'Sohbete yeniden katılınamadı';
                 chatStatus.className = 'badge rounded-pill bg-danger text-white border px-2 py-1';
                 console.error('Sohbete yeniden katılınamadı:', error);
+                scheduleReconnect();
             }
         });
         connection.onclose(() => {
             chatStatus.textContent = 'Bağlantı kesildi';
             chatStatus.className = 'badge rounded-pill bg-secondary text-white border px-2 py-1';
             sendButton.disabled = true;
+            scheduleReconnect();
         });
 
         async function joinConversation() {
-            const history = conversationType === 'verified'
-                ? await connection.invoke('JoinVerifiedConversation', conversationId, participantId)
-                : await connection.invoke('JoinConversation', conversationId, matchedConversationId);
-            chatMessages.replaceChildren();
-            history.forEach(appendMessage);
-            chatStatus.textContent = 'Bağlandı';
-            chatStatus.className = 'badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1';
-            sendButton.disabled = false;
+            isLoadingHistory = true;
+            try {
+                const history = conversationType === 'verified'
+                    ? await connection.invoke('JoinVerifiedConversation', conversationId, participantId)
+                    : await connection.invoke('JoinConversation', conversationId, matchedConversationId);
+
+                chatMessages.replaceChildren();
+                renderedMessageIds.clear();
+                isLoadingHistory = false;
+                history.forEach(appendMessage);
+                pendingMessages.forEach(appendMessage);
+                pendingMessages.clear();
+                chatStatus.textContent = 'Bağlandı';
+                chatStatus.className = 'badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1';
+                sendButton.disabled = false;
+            } finally {
+                isLoadingHistory = false;
+            }
+        }
+
+        function scheduleReconnect() {
+            if (reconnectTimer !== null) {
+                return;
+            }
+
+            reconnectTimer = window.setTimeout(async () => {
+                reconnectTimer = null;
+                await connect();
+            }, 5000);
         }
 
         async function connect() {
             try {
-                await connection.start();
+                if (connection.state === signalR.HubConnectionState.Disconnected) {
+                    await connection.start();
+                }
+                if (connection.state !== signalR.HubConnectionState.Connected) {
+                    scheduleReconnect();
+                    return;
+                }
+
                 await joinConversation();
             } catch (error) {
                 chatStatus.textContent = 'Bağlanılamadı, deneniyor...';
                 chatStatus.className = 'badge rounded-pill bg-danger text-white border px-2 py-1';
                 console.error('Sohbet bağlantısı kurulamadı:', error);
-                window.setTimeout(connect, 5000);
+                scheduleReconnect();
             }
         }
 
