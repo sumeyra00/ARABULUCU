@@ -170,6 +170,42 @@ public sealed class ChatHub : Hub
         await Clients.Group(GetGroupName(conversation)).SendAsync(
             "ReceiveMessage",
             new ChatMessageDto(chatMessage.Id, userId, chatMessage.FromUserId, chatMessage.Message, chatMessage.SentAt));
+
+        var recipientUserIds = conversation.IsVerified
+            ? await GetVerifiedRecipientUserIdsAsync(conversation, userId)
+            : await GetMatchedRecipientUserIdsAsync(conversation, userId);
+
+        if (recipientUserIds.Length > 0)
+        {
+            await Clients.Users(recipientUserIds).SendAsync("NewChatMessage");
+        }
+    }
+
+    private async Task<string[]> GetMatchedRecipientUserIdsAsync(Conversation conversation, string senderUserId)
+    {
+        var itemIds = new[] { conversation.ItemId, conversation.MatchedItemId!.Value };
+        return await _dbContext.LostItems
+            .AsNoTracking()
+            .Where(item => itemIds.Contains(item.Id) && item.UserId != senderUserId)
+            .Select(item => item.UserId)
+            .Distinct()
+            .ToArrayAsync();
+    }
+
+    private async Task<string[]> GetVerifiedRecipientUserIdsAsync(Conversation conversation, string senderUserId)
+    {
+        var foundItemOwnerId = await _dbContext.LostItems
+            .AsNoTracking()
+            .Where(item => item.Id == conversation.ItemId)
+            .Select(item => item.UserId)
+            .SingleOrDefaultAsync();
+
+        return new[] { foundItemOwnerId, conversation.ParticipantUserId }
+            .Where(recipientUserId =>
+                !string.IsNullOrWhiteSpace(recipientUserId) && recipientUserId != senderUserId)
+            .Select(recipientUserId => recipientUserId!)
+            .Distinct()
+            .ToArray();
     }
 
     private static string GetGroupName(Conversation conversation) =>
