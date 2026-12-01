@@ -219,6 +219,7 @@ else
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
     <script>
         const chatApp = document.getElementById('chatApp');
         const chatMessages = document.getElementById('chatMessages');
@@ -283,12 +284,7 @@ else
             .withAutomaticReconnect()
             .build();
 
-        connection.on('ReceiveMessage', message => {
-            appendMessage(message);
-            if (message.senderUserId !== chatApp.dataset.userId) {
-                window.showChatMessageToast?.(message.sender);
-            }
-        });
+        connection.on('ReceiveMessage', appendMessage);
         connection.onreconnecting(() => {
             chatStatus.textContent = 'Yeniden bağlanıyor...';
             chatStatus.className = 'badge rounded-pill bg-warning text-dark border px-2 py-1';
