@@ -162,21 +162,25 @@
             <!-- Üst Kısım: Menü Linkleri -->
             <div>
                 <nav class="d-flex flex-column gap-2" aria-label="Ana menü">
-                    <a asp-controller="Home" asp-action="Profil" class="drawer-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Profil" ? "active" : null)">
-                        <i class="bi bi-grid-fill"></i>
-                        <span>İlanlarım</span>
-                    </a>
-                    <a href="@Url.Action("Profil", "Home")" class="drawer-link">
-                        <i class="bi bi-person-circle"></i>
-                        <span>Hesabım / Profilim</span>
-                    </a>
-                    <a href="@Url.Action("Mesajlar", "Home")" class="drawer-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Mesajlar" ? "active" : null)">
-                        <i class="bi bi-chat-dots-fill"></i>
-                        <div class="d-flex align-items-center justify-content-between flex-grow-1">
-                            <span>Mesajlarım</span>
-                            <span class="badge rounded-pill text-white px-2 py-1" style="background-color: #FF6082; font-size: 0.7rem;">Canlı</span>
-                        </div>
-                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Home" asp-action="Profil" class="drawer-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Profil" ? "active" : null)">
+                            <i class="bi bi-grid-fill"></i>
+                            <span>İlanlarım</span>
+                        </a>
+                        <a href="@Url.Action("Profil", "Home")" class="drawer-link">
+                            <i class="bi bi-person-circle"></i>
+                            <span>Hesabım / Profilim</span>
+                        </a>
+                        <a href="@Url.Action("Mesajlar", "Home")" class="drawer-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Mesajlar" ? "active" : null)">
+                            <i class="bi bi-chat-dots-fill"></i>
+                            <div class="d-flex align-items-center justify-content-between flex-grow-1">
+                                <span>Mesajlarım</span>
+                                <span class="badge rounded-pill text-white px-2 py-1" style="background-color: #FF6082; font-size: 0.7rem;">Canlı</span>
+                            </div>
+                        </a>
+                    }
+
                     <a href="@Url.Action("Hakkimizda", "Home")" class="drawer-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Hakkimizda" ? "active" : null)">
                         <i class="bi bi-info-circle-fill"></i>
                         <span>Hakkımızda</span>
