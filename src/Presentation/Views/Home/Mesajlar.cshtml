@@ -3,49 +3,135 @@
     ViewData["Title"] = "Mesajlarım";
 }
 
+<style>
+    .match-card-item {
+        background-color: #ffffff;
+        border: 1.5px solid #FFE2EA !important;
+        border-radius: 18px !important;
+        transition: all 0.22s ease;
+    }
+
+    .match-card-item:hover {
+        transform: translateY(-2px);
+        background-color: #FFF9FB;
+        border-color: #FFB3C6 !important;
+        box-shadow: 0 8px 20px rgba(255, 65, 108, 0.11);
+    }
+
+    .match-icon-box {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+        box-shadow: 0 4px 10px rgba(255, 65, 108, 0.22);
+    }
+
+    .messages-hero-banner {
+        background: linear-gradient(135deg, #FFF0F4 0%, #FFE4EC 100%);
+        border-bottom: 1.5px solid #FFD9E2;
+    }
+
+    .floating-chat-sparkle {
+        position: fixed;
+        pointer-events: none;
+        user-select: none;
+        z-index: 0;
+        opacity: 0.72;
+        color: #FF6082;
+    }
+</style>
+
 @if (Model.Item is null)
 {
-    <section class="py-5" style="background: radial-gradient(circle at 50% 20%, #FFF0F4 0%, #FFF7F9 60%, #FCF9F9 100%); min-height: 100vh;">
-        <div class="container" style="max-width: 900px;">
-            <a href="/" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold text-dark shadow-sm bg-white border mb-4">&larr; Ana Sayfaya Dön</a>
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
-                <h1 class="h3 fw-bold mb-2">Mesajlarım &amp; Eşleşmeler</h1>
-                <p class="text-muted mb-4">Kayıp ve bulunan ilanlarınız arasındaki eşleşmeler ve başlatılan sohbetler aşağıda listelenir.</p>
-                @if (Model.AvailableMatches.Count == 0 && Model.VerifiedMatches.Count == 0)
-                {
-                    <div class="alert alert-light border mb-0">
-                        Henüz sohbet edilebilir bir eşleşmeniz yok. İlanlar eşleştiğinde ve doğrulama tamamlandığında burada görünecek.
+    <section class="py-5 position-relative overflow-hidden" style="background: radial-gradient(circle at 50% 20%, #FFF0F4 0%, #FFF7F9 60%, #FCF9F9 100%); min-height: 100vh;">
+        <div class="floating-chat-sparkle d-none d-xl-block" style="top: 170px; left: 4%; font-size: 1.4rem;">✨</div>
+        <div class="floating-chat-sparkle d-none d-xl-block" style="top: 290px; left: 2.8%; font-size: 1.5rem;">💬</div>
+        <div class="floating-chat-sparkle d-none d-xl-block" style="top: 190px; right: 4%; font-size: 1.5rem;">🌸</div>
+        <div class="floating-chat-sparkle d-none d-xl-block" style="top: 320px; right: 3%; font-size: 1.2rem;">✦</div>
+
+        <div class="container position-relative" style="max-width: 900px; z-index: 1;">
+            <a href="/" class="btn btn-pink-outline rounded-pill px-4 py-2 fw-bold mb-4 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-arrow-left"></i> Ana Sayfaya Dön
+            </a>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden" style="border: 1.5px solid #FFE2EA !important;">
+                <!-- Üst Renkli Başlık Alanı -->
+                <div class="messages-hero-banner p-4 p-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="match-icon-box">
+                            <i class="bi bi-chat-heart-fill"></i>
+                        </div>
+                        <div>
+                            <h1 class="h3 fw-bold text-dark mb-1">Mesajlarım &amp; Eşleşmeler</h1>
+                            <p class="text-secondary small mb-0">Kayıp ve bulunan ilanlarınız arasındaki eşleşmeler ve başlatılan sohbetler aşağıda listelenir.</p>
+                        </div>
                     </div>
-                }
-                else
-                {
-                    <div class="list-group">
-                        @foreach (var match in Model.VerifiedMatches)
-                        {
-                            <a href="@Url.Action("Mesajlar", "Home", new { dogrulananIlanId = match.FoundItem.Id, katilimciId = match.ParticipantUserId })"
-                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3 py-3">
-                                <span>
-                                    <strong>@match.FoundItem.Title</strong>
-                                    <span class="d-block small text-muted">Eşleşen kullanıcı: @match.ParticipantDisplayName</span>
-                                </span>
-                                <span class="badge rounded-pill text-bg-success">Sohbeti Aç</span>
-                            </a>
-                        }
-                        @foreach (var match in Model.AvailableMatches)
-                        {
-                            var lostItem = match.Item.IsFound ? match.MatchedItem : match.Item;
-                            var foundItem = match.Item.IsFound ? match.Item : match.MatchedItem;
-                            <a href="@Url.Action("Mesajlar", "Home", new { ilanId = lostItem.Id, eslesenIlanId = foundItem.Id })"
-                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3 py-3">
-                                <span>
-                                    <strong>@lostItem.Title ↔ @foundItem.Title</strong>
-                                    <span class="d-block small text-muted">İlanlar %@match.SimilarityPercent benzer</span>
-                                </span>
-                                <span class="badge rounded-pill text-bg-danger">Mesajlara Git</span>
-                            </a>
-                        }
-                    </div>
-                }
+                </div>
+
+                <!-- Liste Gövdesi -->
+                <div class="card-body p-4 p-md-5 bg-white">
+                    @if (Model.AvailableMatches.Count == 0 && Model.VerifiedMatches.Count == 0)
+                    {
+                        <div class="p-4 rounded-4 text-center" style="background-color: #FFF7F9; border: 1.5px dashed #FFD9E2; color: #FF416C;">
+                            <i class="bi bi-chat-dots fs-3 d-block mb-2"></i>
+                            <span class="fw-semibold">Henüz sohbet edilebilir bir eşleşmeniz yok. İlanlar eşleştiğinde ve doğrulama tamamlandığında burada görünecek.</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var match in Model.VerifiedMatches)
+                            {
+                                <a href="@Url.Action("Mesajlar", "Home", new { dogrulananIlanId = match.FoundItem.Id, katilimciId = match.ParticipantUserId })"
+                                   class="match-card-item text-decoration-none p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="match-icon-box" style="background: #FFF0F4; color: #FF416C; border: 1.5px solid #FFD9E2; box-shadow: none;">
+                                            <i class="bi bi-shield-check"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark fs-6 mb-1">@match.FoundItem.Title</div>
+                                            <span class="small text-secondary fw-semibold">
+                                                <i class="bi bi-person-check-fill me-1" style="color: #FF6082;"></i>Eşleşen kullanıcı: @match.ParticipantDisplayName
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <span class="btn btn-pink-gradient btn-sm rounded-pill px-4 py-2 fw-bold">
+                                        <i class="bi bi-chat-dots-fill me-1"></i> Sohbeti Aç
+                                    </span>
+                                </a>
+                            }
+
+                            @foreach (var match in Model.AvailableMatches)
+                            {
+                                var lostItem = match.Item.IsFound ? match.MatchedItem : match.Item;
+                                var foundItem = match.Item.IsFound ? match.Item : match.MatchedItem;
+                                <a href="@Url.Action("Mesajlar", "Home", new { ilanId = lostItem.Id, eslesenIlanId = foundItem.Id })"
+                                   class="match-card-item text-decoration-none p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="match-icon-box">
+                                            <i class="bi bi-arrow-left-right"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark fs-6 mb-1">@lostItem.Title ↔ @foundItem.Title</div>
+                                            <span class="badge rounded-pill px-3 py-1 fw-bold" style="background-color: #FFF0F4; color: #FF416C; border: 1px solid #FFD9E2; font-size: 0.76rem;">
+                                                ✨ İlanlar %@match.SimilarityPercent benzer
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <span class="btn btn-pink-gradient btn-sm rounded-pill px-4 py-2 fw-bold">
+                                        <i class="bi bi-send-fill me-1"></i> Mesajlara Git
+                                    </span>
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
             </div>
         </div>
     </section>
@@ -70,15 +156,15 @@ else
              data-user-id="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
 
             <div class="mb-3 d-flex gap-2 flex-wrap">
-                <a href="@Url.Action("Mesajlar", "Home")" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold text-dark shadow-sm bg-white border">
+                <a href="@Url.Action("Mesajlar", "Home")" class="btn btn-pink-outline btn-sm rounded-pill px-3 py-2 fw-bold">
                     &larr; Tüm Mesajlarım
                 </a>
-                <a href="@Url.Action("Detay", "Home", new { ilanId = Model.Item.Id })" class="btn btn-sm rounded-pill px-3 py-2 fw-semibold text-dark shadow-sm bg-white border">
+                <a href="@Url.Action("Detay", "Home", new { ilanId = Model.Item.Id })" class="btn btn-pink-outline btn-sm rounded-pill px-3 py-2 fw-bold">
                     İlan Detayına Dön
                 </a>
             </div>
 
-            <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px); border: 1.5px solid #FFE2EA !important;">
                 <div class="row g-0" style="min-height: 620px;">
 
                     <!-- Sol Panel: Konuşma Listesi -->
@@ -127,13 +213,12 @@ else
                                 </div>
                                 <div>
                                     <div class="fw-bold text-dark">@(Model.IsVerifiedConversation ? Model.Item.Title : $"{Model.Item.Title} ↔ {Model.MatchedItem!.Title}")</div>
-                                    <small class="text-success fw-semibold" style="font-size: 0.75rem;">● SignalR Canlı Bağlantı</small>
+                                    <small class="fw-semibold" style="font-size: 0.75rem; color: #FF416C;">● SignalR Canlı Bağlantı</small>
                                 </div>
                             </div>
                             <div>
                                 <a href="@Url.Action("Detay", "Home", new { ilanId = Model.Item.Id })"
-                                   class="btn btn-sm rounded-pill px-3 fw-semibold text-white shadow-sm"
-                                   style="background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);">
+                                   class="btn btn-pink-gradient btn-sm rounded-pill px-3 fw-semibold">
                                     İlanı Gör
                                 </a>
                             </div>
@@ -154,15 +239,14 @@ else
                         <div class="p-3 border-top bg-white" id="chatComposer">
                             <form id="chatForm" class="d-flex gap-2 align-items-center">
                                 <button type="button"
-                                        class="btn btn-outline-danger rounded-pill fw-semibold d-flex align-items-center gap-1 text-nowrap px-3 py-2 shadow-none"
+                                        class="btn btn-pink-outline rounded-pill fw-semibold d-flex align-items-center gap-1 text-nowrap px-3 py-2 shadow-none"
                                         data-bs-toggle="modal"
-                                        data-bs-target="#locationModal"
-                                        style="border-color: #FFD9E2; color: #FF416C;">
+                                        data-bs-target="#locationModal">
                                     📍 Konum Paylaş
                                 </button>
 
                                 <input id="chatInput" type="text" class="form-control bg-light border rounded-pill px-3 py-2 shadow-none" placeholder="Bir mesaj yazın..." maxlength="2000" autocomplete="off" required />
-                                <button id="sendButton" type="submit" class="btn rounded-pill px-4 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);" disabled>
+                                <button id="sendButton" type="submit" class="btn btn-pink-gradient rounded-pill px-4 fw-bold" disabled>
                                     Gönder
                                 </button>
                             </form>
@@ -187,7 +271,7 @@ else
                 <div class="modal-body p-4">
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
                         <span class="small text-muted">Mevcut konumunuzu alabilir veya kampüs haritasından tıklayarak teslimat noktası seçebilirsiniz.</span>
-                        <button type="button" class="btn btn-sm rounded-pill px-3 py-2 text-white fw-bold shadow-sm text-nowrap" id="btnLiveLocation" style="background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);">
+                        <button type="button" class="btn btn-pink-gradient btn-sm rounded-pill px-3 py-2 fw-bold text-nowrap" id="btnLiveLocation">
                             🎯 Canlı GPS Konumumu Al
                         </button>
                     </div>
@@ -209,8 +293,8 @@ else
                 </div>
 
                 <div class="modal-footer border-top-0 pt-0 px-4 pb-4">
-                    <button type="button" class="btn btn-light rounded-pill px-3 fw-semibold" data-bs-dismiss="modal">Vazgeç</button>
-                    <button type="button" class="btn rounded-pill px-4 fw-bold text-white shadow-sm" id="sendLocationButton" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+                    <button type="button" class="btn btn-pink-outline rounded-pill px-3 fw-semibold" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="button" class="btn btn-pink-gradient rounded-pill px-4 fw-bold" id="sendLocationButton">
                         ✓ Konumu Sohbete Gönder
                     </button>
                 </div>

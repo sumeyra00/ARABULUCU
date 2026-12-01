@@ -4,12 +4,96 @@
     ViewData["Title"] = "İlan Detayı";
 }
 
+<style>
+    .detail-hero-header {
+        background: linear-gradient(135deg, #FFF0F4 0%, #FFE4EC 100%);
+        border-bottom: 1.5px solid #FFD9E2;
+    }
+
+    .info-pill-box {
+        background-color: #FFF9FA;
+        border: 1px solid #FFE2EA;
+        border-radius: 16px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .info-pill-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 65, 108, 0.08);
+    }
+
+    .info-icon-circle {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+        box-shadow: 0 3px 8px rgba(255, 65, 108, 0.22);
+    }
+
+    .badge-mercan-solid {
+        background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);
+        color: #ffffff;
+        padding: 7px 14px;
+        border-radius: 50rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 0.2px;
+        box-shadow: 0 2px 6px rgba(255, 65, 108, 0.2);
+    }
+
+    .badge-mercan-soft {
+        background-color: #FFF0F4;
+        color: #FF416C;
+        border: 1.5px solid #FFD9E2;
+        padding: 6px 14px;
+        border-radius: 50rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .badge-category-pill {
+        background-color: #ffffff;
+        color: #475569;
+        border: 1.5px solid #E2E8F0;
+        padding: 6px 14px;
+        border-radius: 50rem;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .rec-card-modern {
+        border: 1.5px solid #FFE2EA !important;
+        transition: all 0.22s ease;
+    }
+
+    .rec-card-modern:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(255, 65, 108, 0.12) !important;
+        border-color: #FFB3C6 !important;
+    }
+</style>
+
 <div class="container py-5" style="max-width: 1050px;">
-    <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill mb-4">&larr; İlanlara dön</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-pink-outline rounded-pill px-4 py-2 fw-bold mb-4 d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i> İlanlara dön
+    </a>
 
     @if (Model.Item is null)
     {
-        <div class="alert alert-info" role="status">Bu ilan bulunamadı veya artık görüntülenemiyor.</div>
+        <div class="alert rounded-4 border-0 shadow-sm p-4" style="background-color: #FFF0F4; color: #FF416C;" role="status">
+            <i class="bi bi-info-circle-fill me-2"></i> Bu ilan bulunamadı veya artık görüntülenemiyor.
+        </div>
     }
     else
     {
@@ -21,47 +105,111 @@
                 ? rawPath
                 : "/" + rawPath.TrimStart('~', '/'));
 
-        <article class="card border-0 shadow-sm rounded-4 mb-5">
-            <div class="card-body p-4 p-md-5">
-                <h1 class="h2 fw-bold">@item.Title</h1>
-                <div class="d-flex flex-wrap gap-2 mb-3 mt-3">
+        <article class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5" style="border: 1.5px solid #FFE2EA !important;">
+            <!-- Üst Mercan-Pembe Başlık Alanı -->
+            <div class="detail-hero-header p-4 p-md-5">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     @if (!item.IsFound)
                     {
-                        <span class="badge text-bg-danger">Kayıp eşya ilanı</span>
+                        <span class="badge-mercan-solid">
+                            <i class="bi bi-search me-1"></i> Kayıp eşya ilanı
+                        </span>
                     }
                     else
                     {
-                        <span class="badge text-bg-success">Bulunan eşya ilanı</span>
+                        <span class="badge-mercan-soft">
+                            <i class="bi bi-check-circle-fill me-1"></i> Bulunan eşya ilanı
+                        </span>
                     }
-                    <span class="badge text-bg-light">@item.Category.Name</span>
+                    <span class="badge-category-pill">
+                        <i class="bi bi-tag-fill me-1" style="color: #FF6082;"></i> @item.Category.Name
+                    </span>
                 </div>
-                <div class="row g-3 my-3">
-                    <div class="col-md-6"><strong>Konum:</strong> @item.Location</div>
+                <h1 class="h2 fw-extrabold text-dark mb-0" style="letter-spacing: -0.4px;">@item.Title</h1>
+            </div>
+
+            <!-- Kart Gövdesi -->
+            <div class="card-body p-4 p-md-5 bg-white">
+                <!-- İkonlu Bilgi Kutucukları -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="info-pill-box">
+                            <div class="info-icon-circle"><i class="bi bi-geo-alt-fill"></i></div>
+                            <div>
+                                <div class="small text-muted fw-semibold">Konum</div>
+                                <div class="fw-bold text-dark">@item.Location</div>
+                            </div>
+                        </div>
+                    </div>
+
                     @if (!item.IsFound)
                     {
-                        <div class="col-md-6"><strong>Olay tarihi:</strong> @item.EventDate.ToString("dd.MM.yyyy HH:mm")</div>
-                        <div class="col-md-6"><strong>İlan oluşturulma tarihi:</strong> @item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
-                        <div class="col-md-6"><strong>Bulunma durumu:</strong> @(item.IsItemFound ? "Bulundu" : "Henüz bulunmadı")</div>
-                        <div class="col-md-6"><strong>Teslim durumu:</strong> @(item.IsDelivered ? "Teslim edildi" : "Henüz teslim edilmedi")</div>
+                        <div class="col-md-6">
+                            <div class="info-pill-box">
+                                <div class="info-icon-circle"><i class="bi bi-calendar-event-fill"></i></div>
+                                <div>
+                                    <div class="small text-muted fw-semibold">Olay tarihi</div>
+                                    <div class="fw-bold text-dark">@item.EventDate.ToString("dd.MM.yyyy HH:mm")</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-pill-box">
+                                <div class="info-icon-circle"><i class="bi bi-clock-fill"></i></div>
+                                <div>
+                                    <div class="small text-muted fw-semibold">İlan oluşturulma tarihi</div>
+                                    <div class="fw-bold text-dark">@item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-pill-box">
+                                <div class="info-icon-circle"><i class="bi bi-patch-question-fill"></i></div>
+                                <div>
+                                    <div class="small text-muted fw-semibold">Bulunma durumu</div>
+                                    <div class="fw-bold text-dark">@(item.IsItemFound ? "Bulundu" : "Henüz bulunmadı")</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-pill-box">
+                                <div class="info-icon-circle"><i class="bi bi-box2-heart-fill"></i></div>
+                                <div>
+                                    <div class="small text-muted fw-semibold">Teslim durumu</div>
+                                    <div class="fw-bold text-dark">@(item.IsDelivered ? "Teslim edildi" : "Henüz teslim edilmedi")</div>
+                                </div>
+                            </div>
+                        </div>
                     }
                 </div>
 
+                <!-- Eşya Fotoğrafı -->
                 @if (Model.CanViewPhoto && !string.IsNullOrWhiteSpace(photoPath))
                 {
-                    <div class="my-4">
-                        <h2 class="h5 fw-bold mb-2">Eşya Fotoğrafı</h2>
-                        <img src="@photoPath" alt="@item.Title" class="img-fluid rounded-4 border" style="max-height: 360px; object-fit: cover;" />
+                    <div class="my-4 p-3 rounded-4" style="background-color: #FFF9FA; border: 1px solid #FFE2EA;">
+                        <h2 class="h6 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-image-fill" style="color: #FF416C;"></i> Eşya Fotoğrafı
+                        </h2>
+                        <img src="@photoPath" alt="@item.Title" class="img-fluid rounded-4 shadow-sm" style="max-height: 360px; object-fit: cover;" />
                     </div>
                 }
 
-                <h2 class="h5 fw-bold mt-4">Açıklama</h2>
-                <p class="text-secondary">@item.Description</p>
+                <!-- Açıklama Kutusu -->
+                <div class="mt-4 p-4 rounded-4" style="background-color: #FCF9F9; border: 1px solid #F1E4E8;">
+                    <h2 class="h6 fw-bold text-dark mb-2 d-flex align-items-center gap-2">
+                        <i class="bi bi-card-text" style="color: #FF416C;"></i> Açıklama
+                    </h2>
+                    <p class="text-secondary mb-0" style="line-height: 1.65;">@item.Description</p>
+                </div>
 
                 @if (TempData["VerificationError"] is string verificationError)
                 {
-                    <div class="alert alert-danger rounded-4" role="alert">@verificationError</div>
+                    <div class="alert rounded-4 mt-4 border-0 fw-semibold" style="background-color: #FFF0F4; color: #E11D48;" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i> @verificationError
+                    </div>
                 }
 
+                <!-- Doğrulama Sorusu Kutusu -->
                 @if (Model.SourceItemId.HasValue &&
                      Model.SourceItemId.Value != item.Id &&
                      !string.IsNullOrWhiteSpace(Model.CurrentUserId) &&
@@ -70,41 +218,63 @@
                      Model.SourceItemIsFound &&
                      !string.IsNullOrWhiteSpace(Model.VerificationQuestion))
                 {
-                    <div class="p-4 mt-4 rounded-4 border" style="background-color: #FFF7F9; border-color: #FFD9E2 !important;">
-                        <h2 class="h5 fw-bold">Doğrulama Sorusu</h2>
-                        <p class="mb-2 text-secondary">Eşleşen bulunan ilan sahibiyle iletişime geçmek için doğrulama sorusunu cevaplayın. Cevabınız doğru veya yanlış olsa da sohbet açılacaktır.</p>
-                        <p class="fw-semibold mb-3 text-dark">@Model.VerificationQuestion</p>
+                    <div class="p-4 mt-4 rounded-4" style="background: linear-gradient(135deg, #FFF5F7 0%, #FFEBEF 100%); border: 1.5px solid #FFB3C6;">
+                        <h2 class="h5 fw-bold text-dark d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-lock-fill" style="color: #FF416C;"></i> Doğrulama Sorusu
+                        </h2>
+                        <p class="mb-2 text-secondary small">Eşleşen bulunan ilan sahibiyle iletişime geçmek için doğrulama sorusunu cevaplayın. Cevabınız doğru veya yanlış olsa da sohbet açılacaktır.</p>
+                        <p class="fw-bold mb-3 text-dark p-3 bg-white rounded-3 border" style="border-color: #FFD9E2 !important;">@Model.VerificationQuestion</p>
                         <form asp-controller="Home" asp-action="DogrulaEslesme" method="post">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="LostItemId" value="@item.Id" />
                             <input type="hidden" name="FoundItemId" value="@Model.SourceItemId.Value" />
                             <div class="input-group">
-                                <input name="Answer" class="form-control" maxlength="300" placeholder="Doğrulama cevabınızı yazın..." required />
-                                <button type="submit" class="btn btn-danger px-4">İletişime Geç</button>
+                                <input name="Answer" class="form-control rounded-start-pill px-4 border-0 shadow-sm" maxlength="300" placeholder="Doğrulama cevabınızı yazın..." required />
+                                <button type="submit" class="btn btn-pink-gradient rounded-end-pill px-4 fw-bold">
+                                    <i class="bi bi-chat-heart-fill me-1"></i> İletişime Geç
+                                </button>
                             </div>
                         </form>
                     </div>
                 }
 
+                <!-- Eşya Özellikleri -->
                 @if (item.Features.Any(feature => !feature.IsHidden))
                 {
-                    <h2 class="h5 fw-bold mt-4">Eşya özellikleri</h2>
-                    <dl class="row mb-4">
-                        @foreach (var feature in item.Features.Where(feature => !feature.IsHidden))
-                        {
-                            <dt class="col-sm-3">@feature.Key</dt>
-                            <dd class="col-sm-9">@feature.Value</dd>
-                        }
-                    </dl>
+                    <div class="mt-4 pt-3 border-top" style="border-color: #FFE2EA !important;">
+                        <h2 class="h6 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-stars" style="color: #FF416C;"></i> Eşya Özellikleri
+                        </h2>
+                        <div class="row g-2">
+                            @foreach (var feature in item.Features.Where(feature => !feature.IsHidden))
+                            {
+                                <div class="col-sm-6">
+                                    <div class="px-3 py-2 rounded-3 d-flex justify-content-between align-items-center" style="background-color: #FFF7F9; border: 1px solid #FFD9E2;">
+                                        <span class="small fw-semibold text-muted">@feature.Key</span>
+                                        <span class="small fw-bold text-dark">@feature.Value</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
                 }
             </div>
         </article>
 
+        <!-- Benzer İlanlar Bölümü -->
         <section aria-labelledby="recommendations-title">
-            <h2 id="recommendations-title" class="h4 fw-bold mb-3">Benzer ilanlar</h2>
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <span style="background: #FFF0F4; color: #FF416C; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #FFD9E2;">
+                    <i class="bi bi-magic"></i>
+                </span>
+                <h2 id="recommendations-title" class="h4 fw-bold text-dark mb-0">Benzer ilanlar</h2>
+            </div>
+
             @if (Model.Recommendations.Count == 0)
             {
-                <p class="text-muted">Şu anda eşleşen başka ilan bulunamadı.</p>
+                <div class="p-4 rounded-4 bg-white border text-center text-muted" style="border-color: #FFE2EA !important;">
+                    Şu anda eşleşen başka ilan bulunamadı.
+                </div>
             }
             else
             {
@@ -112,28 +282,37 @@
                     @foreach (var recommendation in Model.Recommendations)
                     {
                         <div class="col-md-6 col-lg-4">
-                            <article class="card border-0 shadow-sm rounded-4 h-100">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between gap-2 mb-2">
+                            <article class="card rec-card-modern shadow-sm rounded-4 h-100 bg-white">
+                                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                            @if (!recommendation.Item.IsFound)
+                                            {
+                                                <span class="badge-mercan-solid" style="font-size: 0.72rem; padding: 4px 11px;">Kayıp</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge-mercan-soft" style="font-size: 0.72rem; padding: 4px 11px;">Bulunan</span>
+                                            }
+                                            <span class="badge rounded-pill fw-bold" style="background-color: #FFF0F4; color: #FF416C; border: 1px solid #FFB3C6; font-size: 0.74rem; padding: 5px 10px;">
+                                                ✨ @recommendation.SimilarityPercent.ToString("0.#")% benzer
+                                            </span>
+                                        </div>
+
+                                        <h3 class="h5 fw-bold text-dark mb-2">@recommendation.Item.Title</h3>
+
                                         @if (!recommendation.Item.IsFound)
                                         {
-                                            <span class="badge text-bg-danger">Kayıp</span>
+                                            <p class="small text-muted mb-1"><i class="bi bi-tag me-1" style="color: #FF6082;"></i>@recommendation.Item.Category.Name</p>
+                                            <p class="small text-secondary mb-1"><i class="bi bi-geo-alt me-1" style="color: #FF6082;"></i>@recommendation.Item.Location</p>
+                                            <p class="small text-muted mb-3"><i class="bi bi-clock me-1" style="color: #FF6082;"></i>@recommendation.Item.EventDate.ToString("dd.MM.yyyy HH:mm")</p>
                                         }
-                                        else
-                                        {
-                                            <span class="badge text-bg-success">Bulunan</span>
-                                        }
-                                        <span class="badge text-bg-primary">@recommendation.SimilarityPercent.ToString("0.#")% benzer</span>
                                     </div>
-                                    <h3 class="h5 fw-bold">@recommendation.Item.Title</h3>
-                                    @if (!recommendation.Item.IsFound)
-                                    {
-                                        <p class="small text-muted mb-1">@recommendation.Item.Category.Name</p>
-                                        <p class="small mb-1">@recommendation.Item.Location</p>
-                                        <p class="small mb-3">Olay tarihi: @recommendation.Item.EventDate.ToString("dd.MM.yyyy HH:mm")</p>
-                                    }
-                                    <div class="d-flex gap-2 flex-wrap">
-                                        <a asp-controller="Home" asp-action="Detay" asp-route-ilanId="@recommendation.Item.Id" class="btn btn-outline-primary btn-sm rounded-pill">İlanı görüntüle</a>
+
+                                    <div class="d-flex gap-2 flex-wrap pt-2">
+                                        <a asp-controller="Home" asp-action="Detay" asp-route-ilanId="@recommendation.Item.Id" class="btn btn-pink-outline btn-sm rounded-pill px-3 fw-bold flex-grow-1">
+                                            İlanı görüntüle
+                                        </a>
                                         @if (Model.CanStartChat &&
                                             !recommendation.Item.IsDelivered &&
                                             (recommendation.Item.IsFound || !recommendation.Item.IsItemFound) &&
@@ -147,7 +326,9 @@
                                             <a asp-controller="Home" asp-action="Detay"
                                                asp-route-ilanId="@item.Id"
                                                asp-route-sourceIlanId="@recommendation.Item.Id"
-                                               class="btn btn-danger btn-sm rounded-pill">Doğrulama ile iletişime geç</a>
+                                               class="btn btn-pink-gradient btn-sm rounded-pill px-3 fw-bold w-100 mt-1">
+                                                <i class="bi bi-shield-check me-1"></i> Doğrulama ile iletişime geç
+                                            </a>
                                         }
                                     </div>
                                 </div>

@@ -12,6 +12,14 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
     <style>
+        :root {
+            --mercan-start: #FF6082;
+            --mercan-end: #FF416C;
+            --mercan-soft: #FFF0F4;
+            --mercan-border: #FFD9E2;
+            --mercan-hover: #E11D48;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #FCF9F9;
@@ -20,54 +28,69 @@
             padding: 0;
         }
 
-        .drawer-link.active {
-            background-color: #FFF0F4;
-            color: #FF416C;
-        }
-
-        .btn-pink-outline {
-            border: 1.5px solid #FFD9E2;
-            color: #FF416C;
-            background-color: #FFF7F9;
-            transition: all 0.25s ease;
-        }
-
-        .btn-pink-outline:hover {
-            background-color: #FFE2EA;
-            color: #E11D48;
-            border-color: #FFB3C6;
-        }
-
+        .btn-primary,
+        .btn-danger,
         .btn-pink-gradient {
-            background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);
-            color: #ffffff;
-            border: none;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: linear-gradient(135deg, var(--mercan-start) 0%, var(--mercan-end) 100%) !important;
+            color: #ffffff !important;
+            border: none !important;
+            box-shadow: 0 3px 10px rgba(255, 65, 108, 0.22);
+            transition: all 0.22s ease;
         }
 
+        .btn-primary:hover,
+        .btn-danger:hover,
         .btn-pink-gradient:hover {
-            color: #ffffff;
+            color: #ffffff !important;
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(255, 96, 130, 0.35);
+            box-shadow: 0 6px 16px rgba(255, 65, 108, 0.35);
         }
 
-        /* Menü Butonu */
+        .btn-outline-danger,
+        .btn-outline-primary,
+        .btn-pink-outline {
+            border: 1.5px solid var(--mercan-border) !important;
+            color: var(--mercan-end) !important;
+            background-color: #FFF7F9 !important;
+            transition: all 0.22s ease;
+        }
+
+        .btn-outline-danger:hover,
+        .btn-outline-primary:hover,
+        .btn-pink-outline:hover {
+            background-color: #FFE4EC !important;
+            color: var(--mercan-hover) !important;
+            border-color: #FFB3C6 !important;
+            transform: translateY(-1px);
+        }
+
+        .text-danger,
+        .text-primary {
+            color: var(--mercan-end) !important;
+        }
+
+        .bg-danger,
+        .badge.bg-danger {
+            background: linear-gradient(135deg, var(--mercan-start) 0%, var(--mercan-end) 100%) !important;
+            color: #ffffff !important;
+        }
+
         .btn-menu-trigger {
-            border: 1.5px solid #FFD9E2;
+            border: 1.5px solid var(--mercan-border);
             background-color: #FFF7F9;
-            color: #FF416C;
+            color: var(--mercan-end);
             border-radius: 50rem;
-            padding: 8px 16px;
+            padding: 8px 20px;
             font-weight: 700;
             transition: all 0.2s ease;
         }
 
         .btn-menu-trigger:hover {
-            background-color: #FFE2EA;
-            color: #E11D48;
+            background-color: #FFE4EC;
+            color: var(--mercan-hover);
+            border-color: #FFB3C6;
         }
 
-        /* Çekmece Menü Linkleri */
         .drawer-link {
             display: flex;
             align-items: center;
@@ -81,22 +104,23 @@
             font-size: 0.95rem;
         }
 
-        .drawer-link:hover {
-            background-color: #FFF0F4;
-            color: #FF416C;
+        .drawer-link:hover,
+        .drawer-link.active {
+            background-color: var(--mercan-soft);
+            color: var(--mercan-end);
             transform: translateX(4px);
         }
 
         .drawer-link i {
             font-size: 1.2rem;
-            color: #FF6082;
+            color: var(--mercan-start);
         }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
 
     <!-- ÜST MENÜ (NAVBAR) -->
-    <header class="bg-white border-bottom sticky-top py-2" style="border-color: rgba(255, 96, 130, 0.15) !important; backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.96) !important;">
+    <header class="bg-white border-bottom sticky-top py-2" style="border-color: rgba(255, 96, 130, 0.18) !important; backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.96) !important;">
         <div class="container d-flex align-items-center justify-content-between">
             
             <!-- Logo & Marka -->
@@ -107,19 +131,15 @@
 
             <!-- Sağ Butonlar -->
             <div class="d-flex align-items-center gap-2">
-                <a asp-controller="Home" asp-action="Profil" class="btn btn-light rounded-pill px-3 fw-bold">İlanlarım</a>
-                @if (User.Identity?.IsAuthenticated == true)
+                @if (User.Identity?.IsAuthenticated != true)
                 {
-                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                        <button type="submit" class="btn btn-outline-danger rounded-pill px-3 fw-bold">Çıkış Yap</button>
-                    </form>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-pink-outline rounded-pill px-4 fw-bold">Giriş Yap</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-pink-gradient rounded-pill px-4 fw-bold">Üye Ol</a>
                 }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-danger rounded-pill px-4 fw-bold" style="border-color: #FF5E7E; color: #FF5E7E;">Giriş Yap</a>
-                    <a asp-controller="Account" asp-action="Register" class="btn text-white rounded-pill px-4 fw-bold" style="background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%); border: none;">Üye Ol</a>
-                }
-                <button class="btn-menu-trigger" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideMenu" aria-controls="sideMenu">Menü</button>
+
+                <button class="btn-menu-trigger d-flex align-items-center gap-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideMenu" aria-controls="sideMenu">
+                    <i class="bi bi-list fs-5"></i> Menü
+                </button>
             </div>
 
         </div>
@@ -142,7 +162,11 @@
             <!-- Üst Kısım: Menü Linkleri -->
             <div>
                 <nav class="d-flex flex-column gap-2" aria-label="Ana menü">
-                    <a href="@Url.Action("Profil", "Home")" class="drawer-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Profil" ? "active" : null)">
+                    <a asp-controller="Home" asp-action="Profil" class="drawer-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Profil" ? "active" : null)">
+                        <i class="bi bi-grid-fill"></i>
+                        <span>İlanlarım</span>
+                    </a>
+                    <a href="@Url.Action("Profil", "Home")" class="drawer-link">
                         <i class="bi bi-person-circle"></i>
                         <span>Hesabım / Profilim</span>
                     </a>
@@ -164,10 +188,10 @@
                 </nav>
             </div>
 
-            <!-- Alt Kısım: Dil Seçimi -->
+            <!-- Alt Kısım: Dil Seçimi ve Oturum İşlemleri -->
             <div class="pt-4 border-top">
                 <label class="form-label small fw-bold text-secondary mb-2">Dil / Language</label>
-                <div class="dropdown">
+                <div class="dropdown mb-3">
                     <button class="btn btn-white border w-100 rounded-pill py-2 px-3 d-flex align-items-center justify-content-between shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #ffffff;">
                         <span class="d-flex align-items-center gap-2 fw-semibold small text-dark">
                             <span>🇹🇷</span> Türkçe
@@ -187,6 +211,15 @@
                         </li>
                     </ul>
                 </div>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        <button type="submit" class="btn btn-pink-gradient w-100 rounded-pill py-2 fw-bold">
+                            <i class="bi bi-box-arrow-right me-1"></i> Çıkış Yap
+                        </button>
+                    </form>
+                }
 
                 <div class="text-center mt-3">
                     <small class="text-muted" style="font-size: 0.72rem;">Sivas Cumhuriyet Üniversitesi</small>

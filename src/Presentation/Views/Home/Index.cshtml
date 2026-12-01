@@ -3,37 +3,108 @@
 @{
     ViewData["Title"] = "Ana Sayfa";
     var categories = ViewBag.Categories as IEnumerable<string> ?? Array.Empty<string>();
+
+    string GetItemSymbol(string? title, string? categoryName)
+    {
+        var text = $"{title} {categoryName}".ToLowerInvariant();
+        if (text.Contains("anahtar")) return "🔑";
+        if (text.Contains("çanta") || text.Contains("canta") || text.Contains("sırt")) return "🎒";
+        if (text.Contains("telefon") || text.Contains("iphone") || text.Contains("samsung") || text.Contains("xiaomi")) return "📱";
+        if (text.Contains("cüzdan") || text.Contains("cuzdan")) return "👛";
+        if (text.Contains("kulaklık") || text.Contains("kulaklik") || text.Contains("airpods")) return "🎧";
+        if (text.Contains("kart") || text.Contains("kimlik") || text.Contains("öğrenci") || text.Contains("ogrenci") || text.Contains("ehliyet")) return "💳";
+        if (text.Contains("bilgisayar") || text.Contains("laptop") || text.Contains("tablet") || text.Contains("şarj") || text.Contains("sarj")) return "💻";
+        if (text.Contains("kitap") || text.Contains("defter") || text.Contains("not") || text.Contains("kalem")) return "📚";
+        if (text.Contains("gözlük") || text.Contains("gozluk")) return "🕶️";
+        if (text.Contains("saat")) return "⌚";
+        if (text.Contains("şemsiye") || text.Contains("semsiye")) return "☂️";
+        if (text.Contains("mont") || text.Contains("ceket") || text.Contains("hırka") || text.Contains("hirka") || text.Contains("giyim")) return "🧥";
+        if (text.Contains("takı") || text.Contains("taki") || text.Contains("yüzük") || text.Contains("kolye") || text.Contains("bileklik")) return "💍";
+        return "📦";
+    }
 }
+
+<style>
+    .home-card-clean {
+        border: 1.5px solid #FFE2EA !important;
+        transition: all 0.24s ease;
+        background-color: #ffffff;
+    }
+
+    .home-card-clean:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(255, 65, 108, 0.12) !important;
+        border-color: #FFB3C6 !important;
+    }
+
+    .item-symbol-box {
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #FFF0F4 0%, #FFE4EC 100%);
+        border: 1.5px solid #FFD9E2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.1rem;
+        margin: 0.75rem auto 1rem auto;
+        box-shadow: 0 4px 12px rgba(255, 96, 130, 0.12);
+    }
+
+    .badge-mercan-pill {
+        background: linear-gradient(135deg, #FF6082 0%, #FF416C 100%);
+        color: #ffffff;
+        padding: 5px 12px;
+        border-radius: 50rem;
+        font-weight: 700;
+        font-size: 0.74rem;
+    }
+
+    .badge-mercan-soft-pill {
+        background-color: #FFF0F4;
+        color: #FF416C;
+        border: 1px solid #FFD9E2;
+        padding: 4px 12px;
+        border-radius: 50rem;
+        font-weight: 700;
+        font-size: 0.74rem;
+    }
+</style>
 
 <section class="py-5" style="background: radial-gradient(circle at 50% 15%, #FFF0F4 0%, #FFF7F9 60%, #FCF9F9 100%);">
     <div class="container" style="max-width: 1100px;">
         <div class="text-center mb-5">
             <h1 class="fw-bolder text-dark mb-3">Bir şey mi kaybettiniz, yoksa bir şey mi buldunuz?</h1>
             <p class="text-muted mb-4">İlanları filtreleyin veya yeni bir kayıp/buluntu bildirimi oluşturun.</p>
-            <div class="d-flex justify-content-center gap-2 flex-wrap">
-                <a asp-action="KayipOlustur" class="btn btn-danger rounded-pill px-4">Kayıp İlanı Ver</a>
-                <a asp-action="BulunanOlustur" class="btn btn-success rounded-pill px-4">Bulunan Eşya Bildir</a>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a asp-action="KayipOlustur" class="btn btn-pink-gradient rounded-pill px-4 py-2 fw-bold">
+                    <i class="bi bi-search me-1"></i> Kayıp İlanı Ver
+                </a>
+                <a asp-action="BulunanOlustur" class="btn btn-pink-outline rounded-pill px-4 py-2 fw-bold">
+                    <i class="bi bi-check2-circle me-1"></i> Bulunan Eşya Bildir
+                </a>
             </div>
         </div>
 
         <div class="d-flex justify-content-center mb-4">
-            <button type="button" class="btn btn-outline-danger rounded-pill px-4 d-inline-flex align-items-center gap-2"
+            <button type="button" class="btn btn-pink-outline rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
                     data-bs-toggle="collapse" data-bs-target="#homeFilters" aria-expanded="false" aria-controls="homeFilters">
+                <i class="bi bi-sliders"></i>
                 <span>Eşya Eşleştir / Filtrele</span>
                 <i class="bi bi-chevron-down" aria-hidden="true"></i>
             </button>
         </div>
 
         <div id="homeFilters" class="collapse mb-5">
-            <form asp-controller="Home" asp-action="Index" method="get" class="card border-0 shadow-sm rounded-4 p-3 p-md-4">
+            <form asp-controller="Home" asp-action="Index" method="get" class="card border-0 shadow-sm rounded-4 p-3 p-md-4" style="border: 1.5px solid #FFE2EA !important;">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label asp-for="Criteria.Query" class="form-label">Başlık veya açıklama</label>
-                        <input asp-for="Criteria.Query" name="Query" class="form-control" placeholder="Örn. siyah cüzdan" />
+                        <label asp-for="Criteria.Query" class="form-label small fw-bold text-secondary">Başlık veya açıklama</label>
+                        <input asp-for="Criteria.Query" name="Query" class="form-control rounded-3" placeholder="Örn. siyah cüzdan" />
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="Criteria.Category" class="form-label">Kategori</label>
-                        <select asp-for="Criteria.Category" name="Category" class="form-select">
+                        <label asp-for="Criteria.Category" class="form-label small fw-bold text-secondary">Kategori</label>
+                        <select asp-for="Criteria.Category" name="Category" class="form-select rounded-3">
                             <option value="">Tüm kategoriler</option>
                             @foreach (var category in categories)
                             {
@@ -42,56 +113,56 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.Location" class="form-label">Konum</label>
-                        <input asp-for="Criteria.Location" name="Location" class="form-control" placeholder="Konumda ara" />
+                        <label asp-for="Criteria.Location" class="form-label small fw-bold text-secondary">Konum</label>
+                        <input asp-for="Criteria.Location" name="Location" class="form-control rounded-3" placeholder="Konumda ara" />
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.IsFound" class="form-label">İlan türü</label>
-                        <select asp-for="Criteria.IsFound" name="IsFound" class="form-select">
+                        <label asp-for="Criteria.IsFound" class="form-label small fw-bold text-secondary">İlan türü</label>
+                        <select asp-for="Criteria.IsFound" name="IsFound" class="form-select rounded-3">
                             <option value="">Kayıp ve bulunan</option>
                             <option value="false">Kayıp</option>
                             <option value="true">Bulunan</option>
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.IsItemFound" class="form-label">Bulunma durumu</label>
-                        <select asp-for="Criteria.IsItemFound" name="IsItemFound" class="form-select">
+                        <label asp-for="Criteria.IsItemFound" class="form-label small fw-bold text-secondary">Bulunma durumu</label>
+                        <select asp-for="Criteria.IsItemFound" name="IsItemFound" class="form-select rounded-3">
                             <option value="">Tümü</option>
                             <option value="false">Henüz bulunmadı</option>
                             <option value="true">Bulundu</option>
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.Brand" class="form-label">Marka</label>
-                        <input asp-for="Criteria.Brand" name="Brand" class="form-control" />
+                        <label asp-for="Criteria.Brand" class="form-label small fw-bold text-secondary">Marka</label>
+                        <input asp-for="Criteria.Brand" name="Brand" class="form-control rounded-3" />
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.Model" class="form-label">Model</label>
-                        <input asp-for="Criteria.Model" name="Model" class="form-control" />
+                        <label asp-for="Criteria.Model" class="form-label small fw-bold text-secondary">Model</label>
+                        <input asp-for="Criteria.Model" name="Model" class="form-control rounded-3" />
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.Color" class="form-label">Renk</label>
-                        <input asp-for="Criteria.Color" name="Color" class="form-control" />
+                        <label asp-for="Criteria.Color" class="form-label small fw-bold text-secondary">Renk</label>
+                        <input asp-for="Criteria.Color" name="Color" class="form-control rounded-3" />
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.EventDateFrom" class="form-label">Olay tarihi başlangıcı</label>
-                        <input asp-for="Criteria.EventDateFrom" type="date" name="EventDateFrom" class="form-control" />
+                        <label asp-for="Criteria.EventDateFrom" class="form-label small fw-bold text-secondary">Olay tarihi başlangıcı</label>
+                        <input asp-for="Criteria.EventDateFrom" type="date" name="EventDateFrom" class="form-control rounded-3" />
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.EventDateTo" class="form-label">Olay tarihi bitişi</label>
-                        <input asp-for="Criteria.EventDateTo" type="date" name="EventDateTo" class="form-control" />
+                        <label asp-for="Criteria.EventDateTo" class="form-label small fw-bold text-secondary">Olay tarihi bitişi</label>
+                        <input asp-for="Criteria.EventDateTo" type="date" name="EventDateTo" class="form-control rounded-3" />
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Criteria.IsDelivered" class="form-label">Teslim durumu</label>
-                        <select asp-for="Criteria.IsDelivered" name="IsDelivered" class="form-select">
+                        <label asp-for="Criteria.IsDelivered" class="form-label small fw-bold text-secondary">Teslim durumu</label>
+                        <select asp-for="Criteria.IsDelivered" name="IsDelivered" class="form-select rounded-3">
                             <option value="">Tümü</option>
                             <option value="false">Teslim edilmedi</option>
                             <option value="true">Teslim edildi</option>
                         </select>
                     </div>
-                    <div class="col-12 d-flex gap-2">
-                        <button type="submit" class="btn btn-danger rounded-pill px-4">Filtrele</button>
-                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Temizle</a>
+                    <div class="col-12 d-flex gap-2 pt-2">
+                        <button type="submit" class="btn btn-pink-gradient rounded-pill px-4 fw-bold">Filtrele</button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-pink-outline rounded-pill px-4 fw-bold">Temizle</a>
                     </div>
                 </div>
             </form>
@@ -99,40 +170,58 @@
 
         @if (Model.ValidationError is not null)
         {
-            <div class="alert alert-danger" role="alert">@Model.ValidationError</div>
+            <div class="alert rounded-4 border-0 fw-semibold" style="background-color: #FFF0F4; color: #E11D48;" role="alert">@Model.ValidationError</div>
         }
 
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h4 fw-bold mb-0">İlanlar</h2>
-            <span class="text-muted small">@Model.Items.Count sonuç</span>
+            <h2 class="h4 fw-bold text-dark mb-0">İlanlar</h2>
+            <span class="badge rounded-pill px-3 py-1 fw-semibold" style="background-color: #FFF0F4; color: #FF416C; border: 1px solid #FFD9E2;">
+                @Model.Items.Count sonuç
+            </span>
         </div>
+
         @if (Model.Items.Count == 0)
         {
-            <div class="alert alert-light border text-center">Filtrelerinize uygun ilan bulunamadı.</div>
+            <div class="alert bg-white border rounded-4 text-center py-4 text-muted" style="border-color: #FFE2EA !important;">
+                Filtrelerinize uygun ilan bulunamadı.
+            </div>
         }
         else
         {
             <div class="home-listing-scroller" aria-label="İlan listesi">
                 @foreach (var item in Model.Items)
                 {
+                    var symbol = GetItemSymbol(item.Title, item.Category?.Name);
                     <div class="home-listing-card">
-                        <article class="card border-0 shadow-sm rounded-4 h-100">
-                            <div class="card-body d-flex flex-column">
-                                @if (!item.IsFound)
-                                {
-                                    <div class="d-flex justify-content-between gap-2 mb-2">
-                                        <span class="badge text-bg-danger">Kayıp</span>
-                                        <span class="badge text-bg-light">@item.Category.Name</span>
-                                    </div>
-                                }
-                                <h3 class="h5 fw-bold">@item.Title</h3>
-                                @if (!item.IsFound)
-                                {
-                                    <p class="text-muted small mb-2">@item.Location</p>
-                                    <p class="small mb-2">Olay tarihi: @item.EventDate.ToString("dd.MM.yyyy HH:mm")</p>
-                                    <p class="small mb-3">@(item.IsItemFound ? "Eşya bulundu" : "Eşya henüz bulunmadı") · @(item.IsDelivered ? "Teslim edildi" : "Teslim edilmedi")</p>
-                                }
-                                <a asp-controller="Home" asp-action="Detay" asp-route-ilanId="@item.Id" class="btn btn-outline-danger rounded-pill mt-auto">İlan detayları</a>
+                        <article class="card home-card-clean shadow-sm rounded-4 h-100">
+                            <div class="card-body p-4 d-flex flex-column text-center">
+                                <!-- Üst Durum & Kategori Rozeti -->
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                    @if (!item.IsFound)
+                                    {
+                                        <span class="badge-mercan-pill">Kayıp</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-mercan-soft-pill">Bulunan</span>
+                                    }
+                                    <span class="badge bg-light text-secondary border rounded-pill fw-semibold" style="font-size: 0.72rem;">
+                                        @item.Category?.Name
+                                    </span>
+                                </div>
+
+                                <!-- Temsili Eşya Sembolü -->
+                                <div class="item-symbol-box" aria-hidden="true">
+                                    @symbol
+                                </div>
+
+                                <!-- İlan Başlığı -->
+                                <h3 class="h5 fw-bold text-dark mb-4 text-truncate" title="@item.Title">@item.Title</h3>
+
+                                <!-- Detay Butonu -->
+                                <a asp-controller="Home" asp-action="Detay" asp-route-ilanId="@item.Id" class="btn btn-pink-outline rounded-pill fw-bold mt-auto w-100">
+                                    İlan detayları
+                                </a>
                             </div>
                         </article>
                     </div>
