@@ -283,7 +283,12 @@ else
             .withAutomaticReconnect()
             .build();
 
-        connection.on('ReceiveMessage', appendMessage);
+        connection.on('ReceiveMessage', message => {
+            appendMessage(message);
+            if (message.senderUserId !== chatApp.dataset.userId) {
+                window.showChatMessageToast?.(message.sender);
+            }
+        });
         connection.onreconnecting(() => {
             chatStatus.textContent = 'Yeniden bağlanıyor...';
             chatStatus.className = 'badge rounded-pill bg-warning text-dark border px-2 py-1';

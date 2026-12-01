@@ -112,9 +112,42 @@
             display: none;
             flex: 0 0 auto;
         }
+
+        .chat-message-toast {
+            position: fixed;
+            top: 5.5rem;
+            right: 1rem;
+            z-index: 1090;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            width: min(360px, calc(100vw - 2rem));
+            padding: 1rem 1.1rem;
+            border: 1px solid #ffd9e2;
+            border-left: 5px solid #ef4444;
+            border-radius: 1rem;
+            background: #fff;
+            color: #1e293b;
+            box-shadow: 0 12px 32px rgba(30, 41, 59, 0.2);
+        }
+
+        .chat-message-toast[hidden] {
+            display: none;
+        }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100" data-chat-notification-user="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div id="chatMessageToast" class="chat-message-toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <span aria-hidden="true" style="font-size: 1.4rem;">💬</span>
+            <span class="flex-grow-1">
+                <strong class="d-block">Yeni mesaj</strong>
+                <span id="chatMessageToastText" class="small text-muted">Bir sohbet mesajı aldınız.</span>
+            </span>
+            <button type="button" class="btn-close" id="dismissChatMessageToast" aria-label="Bildirimi kapat"></button>
+        </div>
+    }
 
     <!-- ÜST MENÜ (NAVBAR) -->
     <header class="bg-white border-bottom sticky-top py-2" style="border-color: rgba(255, 96, 130, 0.15) !important; backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.96) !important;">
@@ -265,6 +298,30 @@
                     showNotification(false);
                 }
 
+                const messageToast = document.getElementById('chatMessageToast');
+                const messageToastText = document.getElementById('chatMessageToastText');
+                let messageToastTimer = null;
+
+                window.showChatMessageToast = sender => {
+                    if (!messageToast) {
+                        return;
+                    }
+
+                    messageToastText.textContent = sender
+                        ? `${sender} size mesaj gönderdi.`
+                        : 'Bir sohbet mesajı aldınız.';
+                    messageToast.hidden = false;
+                    window.clearTimeout(messageToastTimer);
+                    messageToastTimer = window.setTimeout(() => {
+                        messageToast.hidden = true;
+                    }, 7000);
+                };
+
+                document.getElementById('dismissChatMessageToast')?.addEventListener('click', () => {
+                    messageToast.hidden = true;
+                    window.clearTimeout(messageToastTimer);
+                });
+
                 if (messagesPage) {
                     clearNotification();
                 } else {
@@ -319,6 +376,7 @@
 
                     localStorage.setItem(storageKey, 'true');
                     showNotification(true);
+                    window.showChatMessageToast();
                 });
 
                 function connect() {
