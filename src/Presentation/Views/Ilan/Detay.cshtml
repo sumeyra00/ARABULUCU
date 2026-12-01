@@ -190,7 +190,14 @@
                         <h2 class="h6 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
                             <i class="bi bi-image-fill" style="color: #FF416C;"></i> Eşya Fotoğrafı
                         </h2>
-                        <img src="@photoPath" alt="@item.Title" class="img-fluid rounded-4 shadow-sm" style="max-height: 360px; object-fit: cover;" />
+                        <img src="@photoPath"
+                             alt="@item.Title"
+                             class="img-fluid rounded-4 shadow-sm"
+                             style="max-height: 360px; object-fit: cover;"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');" />
+                        <div class="d-none text-muted small py-2">
+                            <i class="bi bi-image me-1"></i> Bu ilana ait fotoğraf dosyası yerel sunucuda bulunamadı.
+                        </div>
                     </div>
                 }
 
