@@ -251,6 +251,7 @@
                 const storageKey = `arabulucu:unread-chat:${userId}`;
                 const dots = document.querySelectorAll('[data-chat-notification-dot]');
                 const messagesPage = /^\/Home\/Mesajlar\/?$/i.test(window.location.pathname);
+                const currentConversation = new URLSearchParams(window.location.search);
                 let reconnectTimer = null;
 
                 function showNotification(show) {
@@ -280,13 +281,39 @@
                     link.addEventListener('click', clearNotification);
                 });
 
+                function isCurrentConversation(notification) {
+                    if (!messagesPage) {
+                        return false;
+                    }
+
+                    if (notification.isVerified) {
+                        const currentParticipantId =
+                            currentConversation.get('katilimciId') || userId;
+                        return Number(currentConversation.get('dogrulananIlanId')) === notification.itemId &&
+                            currentParticipantId === notification.participantUserId;
+                    }
+
+                    const currentItemIds = [
+                        Number(currentConversation.get('ilanId')),
+                        Number(currentConversation.get('eslesenIlanId'))
+                    ].sort((first, second) => first - second);
+                    const notificationItemIds = [
+                        notification.itemId,
+                        notification.matchedItemId
+                    ].sort((first, second) => first - second);
+
+                    return currentItemIds[0] > 0 &&
+                        currentItemIds[0] === notificationItemIds[0] &&
+                        currentItemIds[1] === notificationItemIds[1];
+                }
+
                 const connection = new signalR.HubConnectionBuilder()
                     .withUrl('/hubs/chat')
                     .withAutomaticReconnect()
                     .build();
 
-                connection.on('NewChatMessage', () => {
-                    if (messagesPage) {
+                connection.on('NewChatMessage', notification => {
+                    if (isCurrentConversation(notification)) {
                         return;
                     }
 

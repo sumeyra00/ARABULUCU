@@ -177,7 +177,13 @@ public sealed class ChatHub : Hub
 
         if (recipientUserIds.Length > 0)
         {
-            await Clients.Users(recipientUserIds).SendAsync("NewChatMessage");
+            await Clients.Users(recipientUserIds).SendAsync(
+                "NewChatMessage",
+                new ChatNotificationDto(
+                    conversation.ItemId,
+                    conversation.MatchedItemId,
+                    conversation.IsVerified,
+                    conversation.ParticipantUserId));
         }
     }
 
@@ -225,3 +231,8 @@ public sealed class ChatHub : Hub
 }
 
 public sealed record ChatMessageDto(int Id, string SenderUserId, string Sender, string Message, DateTime SentAt);
+public sealed record ChatNotificationDto(
+    int ItemId,
+    int? MatchedItemId,
+    bool IsVerified,
+    string ParticipantUserId);
